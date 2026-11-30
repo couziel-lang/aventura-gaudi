@@ -10,7 +10,7 @@ const save = () => {
   catch { storageWorks = false; }
 };
 const $ = selector => document.querySelector(selector);
-const t = name => words[state.lang][name];
+const t = name => words[state.lang][name] ?? visitLabels[state.lang][name];
 const dialog = $("#dialog");
 const body = $("#dialog-body");
 let view = null;
@@ -31,6 +31,7 @@ function render() {
     else el.textContent = t(el.dataset.text);
   });
   $("#language").value = state.lang;
+  $("#install").textContent = t("install");
 
   $(".close").setAttribute("aria-label",t("close"));
   renderProgress();
@@ -43,21 +44,30 @@ function renderProgress() {
   $("#progress-label").textContent = `${count()}/6 ${t("fragments")}`;
   $("#progress").value = count();
   $("#progress").setAttribute("aria-label",t("fragments"));
-  $("#cards").innerHTML = stops.map((s,i) => `
-    <article class="card"><div class="card-art" style="--tone:${s.color}">${art(s)}</div>
+  $("#cards").innerHTML = stops.map((s,i) => {
+    const v = visits[i];
+    return `
+    <article class="card"><div class="card-art" style="--tone:${s.color}">
+    <img src="photos/${v.photo}.webp" alt="" loading="lazy" width="880" height="580" style="object-position:${v.position}">
+    <span class="district">${v.area}</span></div>
     <div class="card-body"><p class="eyebrow">${t("stop")} 0${i+1}${state.won[i] ? " · ✓ " + t("reward") : ""}</p>
     <h3>${s.name}</h3><p>${s[state.lang][0]}</p>
-    <button class="secondary" data-play="${i}" aria-label="${t(state.won[i] ? "review" : "play")} · ${s.name}">${t(state.won[i] ? "review" : "play")}</button></div></article>`).join("");
+    <div class="card-actions"><button class="primary" data-play="${i}" aria-label="${t(state.won[i] ? "review" : "play")} · ${s.name}">${t(state.won[i] ? "review" : "play")}</button><button class="secondary" data-visit="${i}" aria-label="${t("guide")} · ${s.name}">${t("guide")}</button></div></div></article>`;
+  }).join("");
 }
 function renderMap() {
   const el = $("#map");
-  if (!window.L) {
+  if (!window.L || navigator.onLine === false) {
+    if (map) { map.remove(); map = null; markers = []; }
     el.className = "map-fallback";
     el.setAttribute("aria-label",t("mapAlt"));
     el.innerHTML = stops.map((s,i) => `<button class="pin tile" style="left:${16+(s.coord[1]-2.15)*2450}%;top:${14+(41.415-s.coord[0])*1920}%;width:32px;min-height:32px;font-size:1rem" data-map="${i}" aria-label="${s.name}">${i+1}</button>`).join("");
     return;
   }
   if (!map) {
+    el.replaceChildren();
+    el.classList.remove("map-fallback");
+    el.removeAttribute("aria-label");
     map = L.map(el,{scrollWheelZoom:false});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
     map.fitBounds(stops.map(s => s.coord),{padding:[30,28]});
@@ -116,7 +126,18 @@ function puzzleBoard(s) {
 }
 function draw() {
   const s = stops[view.i];
-  if (view.type === "location") {
+  if (view.type === "visit") {
+    const v = visits[view.i];
+    const c = photoCredits[view.i];
+    const [fact,detail] = v[state.lang];
+    body.innerHTML = `<p class="eyebrow">${t("field")} · ${v.area}</p><h2>${s.name}</h2>
+      <figure class="visit-photo"><img src="photos/${v.photo}.webp" alt="${s.name}" style="object-position:${v.position}">
+      <figcaption>${t("photo")} · <a href="${c.page}" target="_blank" rel="noopener">${c.author}</a> · <a href="${c.licenseUrl}" target="_blank" rel="noopener">${c.license}</a> · ${t("adapted")}</figcaption></figure>
+      <p>${v.address}</p><p>${fact} <a class="source-link" href="${v.source}" target="_blank" rel="noopener">${t("source")}</a></p>
+      <aside class="character"><div><strong>${t("observe")}</strong><br>${detail}</div></aside>
+      <div class="actions"><a class="primary" href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a>
+      <a class="secondary" href="${v.official}" target="_blank" rel="noopener">${t("official")}</a></div>`;
+  } else if (view.type === "location") {
     body.innerHTML = `<h2>${s.name}</h2><a class="primary" href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a>`;
   } else if (view.type === "puzzle") {
     const [title,story,prompt,hint] = s[state.lang];
@@ -128,7 +149,7 @@ function draw() {
   } else if (view.type === "reward") {
     const next = stops.findIndex((_,i) => !state.won[i] && i > view.i);
     const remaining = next < 0 ? stops.findIndex((_,i) => !state.won[i]) : next;
-    body.innerHTML = `<p class="eyebrow">${s.name}</p><h2>${t("reward")}</h2><div class="certificate"><h3>${s.letter}</h3><p>+${state.won[view.i]} ${t("points")}</p></div>
+    body.innerHTML = `<p class="eyebrow">${s.name}</p><h2>${t("reward")}</h2><div class="certificate"><div class="reward-art">${art(s)}</div><h3>${s.letter}</h3><p>+${state.won[view.i]} ${t("points")}</p></div>
       <div class="actions">${remaining >= 0 ? action("next",t("next"),true) : ""}${action("journal",t(state.final ? "reveal" : "openJournal"),remaining < 0)}</div>`;
     view.next = remaining;
   } else {
@@ -225,6 +246,8 @@ $("#journal").addEventListener("click",() => open({type:"journal",selection:[]})
 $("#cards").addEventListener("click",event => {
   const button = event.target.closest("[data-play]");
   if (button) openStop(Number(button.dataset.play));
+  const visit = event.target.closest("[data-visit]");
+  if (visit) open({type:"visit",i:Number(visit.dataset.visit)});
 });
 for (const selector of ["#map","#directions"]) $(selector).addEventListener("click", event => {
   const button = event.target.closest("[data-map]");
@@ -258,3 +281,24 @@ dialog.addEventListener("click",event => {
   if (view.type !== "reward") updateDialog(button);
 });
 render();
+
+window.addEventListener("online", renderMap);
+window.addEventListener("offline", renderMap);
+let installPrompt;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  $("#install").hidden = false;
+});
+$("#install").addEventListener("click", async () => {
+  if (!installPrompt) return;
+  const request = installPrompt;
+  installPrompt = null;
+  $("#install").hidden = true;
+  await request.prompt();
+});
+if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith(".github.io")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}

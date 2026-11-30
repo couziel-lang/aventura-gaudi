@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102522">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="app-icon.png">
+<link rel="apple-touch-icon" href="apple-icon.png">
 <meta name="description" content="Seis monumentos de Gaudí, seis enigmas y un secreto oculto en Barcelona.">
 <title>El Código Secreto de Gaudí</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script defer src="story.js"></script>
+<script defer src="visit.js"></script>
+<script defer src="photo-credits.js"></script>
 <script defer src="game.js"></script>
 </head>
 <body>
@@ -21,6 +26,6 @@
 <section id="ruta" class="section"><div class="section-head"><div><p class="eyebrow" data-text="chapter"></p><h2 data-text="routeTitle"></h2><p data-text="routeCopy"></p></div><div class="progress-box"><span id="score"></span><span id="progress-label"></span><progress id="progress" max="6" value="0"></progress></div></div><div id="cards" class="cards"></div></section>
 <section id="mapa" class="section"><div class="section-head"><div><p class="eyebrow">Barcelona</p><h2 data-text="mapTitle"></h2><p data-text="mapCopy"></p></div></div><div id="map"></div><div id="directions"></div></section>
 </main>
-<footer><span class="seal" aria-hidden="true">✦</span><span data-text="footer"></span></footer>
+<footer><span class="seal" aria-hidden="true">✦</span><span data-text="footer"></span><button class="secondary" id="install" hidden></button></footer>
 <dialog id="dialog"><button class="close" data-action="close" aria-label="Cerrar">×</button><div id="dialog-body"></div></dialog>
 </body></html>
