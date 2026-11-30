@@ -10,20 +10,27 @@
 <meta name="description" content="Seis monumentos de Gaudí, seis enigmas y un secreto oculto en Barcelona.">
 <title>El Código Secreto de Gaudí</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script defer src="story.js"></script>
-<script defer src="visit.js"></script>
-<script defer src="photo-credits.js"></script>
-<script defer src="game.js"></script>
+<script defer src="visit.js?v=2"></script>
+<script defer src="photo-credits.js?v=2"></script>
+<script defer src="architecture.js"></script>
+<script defer src="game.js?v=2"></script>
 </head>
 <body>
-<header><a class="brand" href="#inicio"><span class="seal" aria-hidden="true">✦</span><span>GAUDÍ<small data-text="archive"></small></span></a><nav aria-label="Barcelona"><a href="#ruta" data-text="route"></a><a href="#mapa" data-text="map"></a><button id="journal" data-text="journal"></button></nav><label><span class="sr" data-text="language"></span><select id="language"><option value="es">ES</option><option value="ca">CA</option><option value="en">EN</option></select></label></header>
+<header><a class="brand" href="#inicio"><span class="seal" aria-hidden="true">✦</span><span>GAUDÍ<small data-text="archive"></small></span></a><nav aria-label="Barcelona"><a href="#ruta" data-text="route"></a><a href="#retos" data-architecture-text="nav"></a><a href="#mapa" data-text="map"></a><button id="journal" data-text="journal"></button></nav><label><span class="sr" data-text="language"></span><select id="language"><option value="es">ES</option><option value="ca">CA</option><option value="en">EN</option></select></label></header>
 <main id="inicio">
 <section class="hero">
 <div class="hero-copy"><span class="eyebrow" data-text="heroTag"></span><h1 data-text="title"></h1><p data-text="intro"></p><a class="primary" id="start" href="#ruta"></a></div>
 </section>
 <section id="ruta" class="section"><div class="section-head"><div><p class="eyebrow" data-text="chapter"></p><h2 data-text="routeTitle"></h2><p data-text="routeCopy"></p></div><div class="progress-box"><span id="score"></span><span id="progress-label"></span><progress id="progress" max="6" value="0"></progress></div></div><div id="cards" class="cards"></div></section>
+<section id="retos" class="section">
+  <div class="section-head"><div><p class="eyebrow" data-architecture-text="nav"></p>
+  <h2 data-architecture-text="title"></h2><p data-architecture-text="intro"></p></div>
+  <span id="architecture-count" class="architecture-count" aria-live="polite"></span></div>
+  <div id="architecture-cards"></div>
+</section>
 <section id="mapa" class="section"><div class="section-head"><div><p class="eyebrow">Barcelona</p><h2 data-text="mapTitle"></h2><p data-text="mapCopy"></p></div></div><div id="map"></div><div id="directions"></div></section>
 </main>
 <footer><span class="seal" aria-hidden="true">✦</span><span data-text="footer"></span><button class="secondary" id="install" hidden></button></footer>

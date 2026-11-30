@@ -1,6 +1,6 @@
 const key = "gaudi-archive-v1";
 let storageWorks = true;
-let state = {lang:"es", won:{}, hints:{}, final:false};
+let state = {lang:"es", won:{}, hints:{}, final:false, architecture:{}};
 try {
   const saved = JSON.parse(localStorage.getItem(key));
   if (saved && words[saved.lang]) state = {...state, ...saved};
@@ -30,6 +30,10 @@ function render() {
     if (el.dataset.text === "title") el.innerHTML = t("title");
     else el.textContent = t(el.dataset.text);
   });
+  document.querySelectorAll("[data-architecture-text]").forEach(el => {
+    el.textContent = photoGame(el.dataset.architectureText);
+  });
+  renderArchitecture();
   $("#language").value = state.lang;
   $("#install").textContent = t("install");
 
@@ -126,7 +130,9 @@ function puzzleBoard(s) {
 }
 function draw() {
   const s = stops[view.i];
-  if (view.type === "visit") {
+  if (view.type === "architecture") {
+    body.innerHTML = drawArchitecture();
+  } else if (view.type === "visit") {
     const v = visits[view.i];
     const c = photoCredits[view.i];
     const [fact,detail] = v[state.lang];
@@ -249,6 +255,10 @@ $("#cards").addEventListener("click",event => {
   const visit = event.target.closest("[data-visit]");
   if (visit) open({type:"visit",i:Number(visit.dataset.visit)});
 });
+$("#architecture-cards").addEventListener("click", event => {
+  const button = event.target.closest("[data-architecture]");
+  if (button) openArchitecture(Number(button.dataset.architecture));
+});
 for (const selector of ["#map","#directions"]) $(selector).addEventListener("click", event => {
   const button = event.target.closest("[data-map]");
   if (button) mapStop(Number(button.dataset.map));
@@ -262,6 +272,16 @@ dialog.addEventListener("close",() => {
 dialog.addEventListener("click",event => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.dataset.photoPiece !== undefined) {
+    const piece = button.dataset.photoPiece;
+    view.reference = Boolean(body.querySelector(".photo-reference[open]"));
+    playArchitecture(Number(piece));
+    draw();
+    const target = view.done ? body.querySelector("h2") : body.querySelector(`[data-photo-piece="${piece}"]`);
+    if (view.done) target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    return;
+  }
   if (button.dataset.tile !== undefined) {
     choose(Number(button.dataset.tile));
     if (view.type !== "reward") updateDialog(button);
@@ -269,6 +289,7 @@ dialog.addEventListener("click",event => {
   }
   switch (button.dataset.action) {
     case "close": return dialog.close();
+    case "architecture-reset": return openArchitecture(view.i);
     case "journal": return open({type:"journal",selection:[]});
     case "next": return openStop(view.next);
     case "clear":

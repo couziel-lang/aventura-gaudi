@@ -1,6 +1,6 @@
 const visits = [
   {
-    photo:"sagrada", position:"50% 43%", area:"Eixample", address:"Carrer de Mallorca, 401",
+    photo:"sagrada-2023", position:"50% 43%", area:"Eixample", address:"Carrer de Mallorca, 401",
     official:"https://sagradafamilia.org/", source:"https://whc.unesco.org/en/list/320",
     es:["La fachada del Nacimiento y la cripta forman parte del conjunto de obras de Gaudí inscrito por la UNESCO. Desde la calle de la Marina, busca la diferencia entre la escala de los portales y la de los cuatro campanarios.","Mira cómo las figuras y las formas vegetales llenan los huecos de la fachada."],
     ca:["La façana del Naixement i la cripta formen part del conjunt d’obres de Gaudí inscrit per la UNESCO. Des del carrer de la Marina, fixa’t en la diferència d’escala entre els portals i els quatre campanars.","Mira com les figures i les formes vegetals omplen els buits de la façana."],

@@ -1,9 +1,9 @@
 const photoCredits = [
   {
-    "author": "Alvesgaspar",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_March_2015-14a.jpg"
+    "author": "Julian Lupyan",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Sagrada_Fam%C3%ADlia_Nativity_Fa%C3%A7ade_from_Ground,_Barcelona,_2023.jpg"
   },
   {
     "author": "Bernard Gagnon",
@@ -34,5 +34,11 @@ const photoCredits = [
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Facade_of_Gaudi%27s_Casa_Guell_-_Barcelona_-_Spain_(14327581624).jpg"
+  },
+  {
+    "author": "Alberto-g-rovi",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Casa_Batll%C3%B3-Sant_Jord%C3%AD-2025.jpg"
   }
 ];
