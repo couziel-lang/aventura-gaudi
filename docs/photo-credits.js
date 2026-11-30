@@ -40,5 +40,17 @@ const photoCredits = [
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Casa_Batll%C3%B3-Sant_Jord%C3%AD-2025.jpg"
+  },
+  {
+    "author": "Poniol60",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sagrada_familia_fachada_tortuga_terrestre_00001.jpg"
+  },
+  {
+    "author": "Stanislav Kozlovskiy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia,_Turtle.jpg"
   }
 ];

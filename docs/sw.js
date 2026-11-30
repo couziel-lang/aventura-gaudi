@@ -1,10 +1,10 @@
 const prefix = "gaudi:" + self.registration.scope + ":";
-const cacheName = prefix + "architecture-games-2";
+const cacheName = prefix + "architecture-games-3";
 const files = [
-  "./", "./index.html", "./style.css?v=2", "./story.js", "./visit.js?v=2", "./photo-credits.js?v=2", "./game.js?v=2", "./architecture.js",
+  "./", "./index.html", "./style.css?v=3", "./story.js", "./visit.js?v=2", "./photo-credits.js?v=3", "./game.js?v=2", "./architecture.js?v=3",
   "./app.webmanifest", "./app-icon.png", "./app-icon-192.png", "./apple-icon.png", "./barcelona.webp",
   "./photos/sagrada-2023.webp", "./photos/batllo.webp", "./photos/mila.webp",
-  "./photos/vicens.webp", "./photos/park.webp", "./photos/palau.webp", "./photos/batllo-sant-jordi.webp"
+  "./photos/vicens.webp", "./photos/park.webp", "./photos/palau.webp", "./photos/batllo-sant-jordi.webp", "./photos/nacimiento-marina.webp", "./photos/nacimiento-terrestre.webp"
 ];
 const urls = new Set(files.map(file => new URL(file,self.registration.scope).href));
 self.addEventListener("install", event => {
