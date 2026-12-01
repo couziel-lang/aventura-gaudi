@@ -1,6 +1,6 @@
 const key = "gaudi-archive-v1";
 let storageWorks = true;
-let state = {lang:"es", won:{}, hints:{}, final:false};
+let state = {lang:"es", won:{}, hints:{}, questionProgress:{}, final:false};
 try {
   const saved = JSON.parse(localStorage.getItem(key));
   if (saved && words[saved.lang]) state = {...state, ...saved};
@@ -98,7 +98,7 @@ function renderMap() {
   });
 }
 function mapStop(i,trigger) {
-  open({type:"puzzle",i});
+  openQuestions(i);
   homeFocus = trigger;
 }
 function open(next) {
@@ -106,10 +106,24 @@ function open(next) {
   if (!dialog.open) homeFocus = document.activeElement;
   draw();
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
   $(".close").focus();
 }
 function openStop(i) {
-  open({type:state.won[i] ? "reward" : "puzzle",i});
+  if (state.won[i]) open({type:"reward",i});
+  else openQuestions(i);
+}
+function openQuestions(i, step = state.won[i] ? 0 : (state.questionProgress[i] ?? 0)) {
+  open({type:"puzzle",i,step});
+}
+function currentQuestion() {
+  const opening = fieldClues[view.i];
+  if (view.step === 0) return {solution:opening.solution, text:opening[state.lang].slice(1,6)};
+  const question = followUpClues[view.i][view.step-1];
+  return {solution:question.solution,text:question[state.lang]};
+}
+function hasMoreQuestions() {
+  return view.step < followUpClues[view.i].length;
 }
 const action = (id,label,primary=false) => `<button class="${primary ? "primary" : "secondary"}" data-action="${id}">${label}</button>`;
 function draw() {
@@ -127,14 +141,20 @@ function draw() {
       <a class="secondary" href="${v.official}" target="_blank" rel="noopener">${t("official")}</a></div>`;
   } else if (view.type === "puzzle") {
     const clue = fieldClues[view.i];
-    const [title, prompt, first, second, hint, , ...alts] = clue[state.lang];
+    const [title, , , , , , ...alts] = clue[state.lang];
+    const {text:[prompt,first,second,hint,fact]} = currentQuestion();
     const copy = fieldCopy[state.lang];
-    const hintVisible = state.hints[view.i] || view.hint;
-    body.innerHTML = `<p class="eyebrow">${s.name} · ${copy.look}</p><h2>${title}</h2><p class="clue-prompt">${prompt}</p>
+    const number = view.step + 1;
+    const total = followUpClues[view.i].length + 1;
+    const responses = view.correct
+      ? `<p class="clue-note"><strong>${copy.correct}</strong> · ${fact}</p>
+         ${action("continue-question",hasMoreQuestions() ? copy.nextQuestion : copy.collect,true)}`
+      : `<div class="clue-answers">${[first,second].map((label,i)=>`<button data-answer="${i}">${label}</button>`).join("")}</div>
+         <p class="feedback" aria-live="polite">${view.message || ""}</p>
+         ${view.hint ? `<p class="clue-note">${hint}</p>` : action("hint",state.won[view.i] || state.hints[view.i] ? copy.hint : t("hint"))}`;
+    body.innerHTML = `<p class="eyebrow">${s.name} · ${copy.question} ${number}/${total}</p><h2>${title}</h2><p class="clue-prompt">${prompt}</p>
       ${cluePhotos(clue, alts)}
-      <div class="clue-answers">${[first,second].map((label,i)=>`<button data-answer="${i}">${label}</button>`).join("")}</div>
-      <p class="feedback" aria-live="polite">${view.message || ""}</p>
-      ${hintVisible ? `<p class="clue-note">${hint}</p>` : action("hint",state.won[view.i] ? copy.hint : t("hint"))}
+      ${responses}
       <p><a class="source-link" href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a></p>`;
   } else if (view.type === "reward") {
     const clue = fieldClues[view.i];
@@ -164,6 +184,7 @@ function win() {
   const i = view.i;
   if (!state.won[i]) {
     state.won[i] = state.hints[i] ? 75 : 100;
+    delete state.questionProgress[i];
     save();
     const trigger = homeFocus;
     renderProgress();
@@ -199,7 +220,16 @@ dialog.addEventListener("click",event => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.answer !== undefined) {
-    if (Number(button.dataset.answer) === fieldClues[view.i].solution) return win();
+    if (Number(button.dataset.answer) === currentQuestion().solution) {
+      view.correct = true;
+      if (!state.won[view.i] && hasMoreQuestions()) {
+        state.questionProgress[view.i] = view.step + 1;
+        save();
+      }
+      draw();
+      body.querySelector('[data-action="continue-question"]').focus();
+      return;
+    }
     view.message = fieldCopy[state.lang].wrong;
     body.querySelector(".feedback").textContent = view.message;
     return;
@@ -208,10 +238,13 @@ dialog.addEventListener("click",event => {
     case "close": return dialog.close();
     case "journal": return open({type:"journal"});
     case "next": return openStop(view.next);
-    case "replay": return open({type:"puzzle",i:view.i});
+    case "replay": return openQuestions(view.i,0);
+    case "continue-question":
+      if (hasMoreQuestions()) return openQuestions(view.i,view.step+1);
+      return win();
     case "hint": {
-      if (state.won[view.i]) view.hint = true;
-      else {
+      view.hint = true;
+      if (!state.won[view.i] && !state.hints[view.i]) {
         state.hints[view.i] = true;
         save();
       }
