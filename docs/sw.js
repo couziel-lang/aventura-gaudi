@@ -1,7 +1,7 @@
 const prefix = "gaudi:" + self.registration.scope + ":";
-const cacheName = prefix + "field-clues-4";
+const cacheName = prefix + "map-first-5";
 const files = [
-  "./", "./index.html", "./style.css?v=4", "./story.js?v=4", "./visit.js?v=2", "./photo-credits.js?v=3", "./game.js?v=4", "./architecture.js?v=4",
+  "./", "./index.html", "./style.css?v=5", "./story.js?v=5", "./visit.js?v=2", "./photo-credits.js?v=3", "./game.js?v=5", "./architecture.js?v=4",
   "./app.webmanifest", "./app-icon.png", "./app-icon-192.png", "./apple-icon.png", "./barcelona.webp",
   "./photos/sagrada-2023.webp", "./photos/batllo.webp", "./photos/mila.webp",
   "./photos/vicens.webp", "./photos/park.webp", "./photos/palau.webp", "./photos/batllo-sant-jordi.webp", "./photos/nacimiento-marina.webp", "./photos/nacimiento-terrestre.webp"

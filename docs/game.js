@@ -33,11 +33,10 @@ function render() {
 
   $(".close").setAttribute("aria-label",t("close"));
   renderProgress();
-  $("#directions").innerHTML = stops.map((s,i) => `<button class="secondary" data-map="${i}" aria-label="${t("show")} · ${s.name}">${s.name}</button>`).join("");
   renderMap();
 }
 function renderProgress() {
-  $("#start").textContent = t(count() ? "resume" : "start");
+  $("#start").textContent = t("openMap");
   $("#score").textContent = `${score()} ${t("points")}`;
   $("#progress-label").textContent = `${count()}/6 ${t("fragments")}`;
   $("#progress").value = count();
@@ -53,37 +52,54 @@ function renderProgress() {
     <div class="card-actions"><button class="primary" data-play="${i}" aria-label="${t(state.won[i] ? "review" : "play")} · ${s.name}">${t(state.won[i] ? "review" : "play")}</button><button class="secondary" data-visit="${i}" aria-label="${t("guide")} · ${s.name}">${t("guide")}</button></div></div></article>`;
   }).join("");
 }
+const pinText = i => state.won[i] ? "✓" : String(i+1);
+const pinName = i => `${stops[i].name} · ${t(state.won[i] ? "reward" : "play")}`;
+function renderMapList() {
+  $("#directions").innerHTML = stops.map((s,i) => `<button class="secondary map-stop" data-map="${i}" aria-label="${pinName(i)}">
+    <span class="map-number ${state.won[i] ? "solved" : ""}" aria-hidden="true">${pinText(i)}</span>${s.name}</button>`).join("");
+}
 function renderMap() {
   const el = $("#map");
+  renderMapList();
+  el.setAttribute("aria-label",t("mapTitle"));
   if (!window.L || navigator.onLine === false) {
     if (map) { map.remove(); map = null; markers = []; }
     el.className = "map-fallback";
     el.setAttribute("aria-label",t("mapAlt"));
-    el.innerHTML = stops.map((s,i) => `<button class="pin tile" style="left:${16+(s.coord[1]-2.15)*2450}%;top:${14+(41.415-s.coord[0])*1920}%;width:32px;min-height:32px;font-size:1rem" data-map="${i}" aria-label="${s.name}">${i+1}</button>`).join("");
+    el.innerHTML = stops.map((s,i) => `<button class="pin ${state.won[i] ? "solved" : ""}" style="left:${16+(s.coord[1]-2.15)*2450}%;top:${14+(41.415-s.coord[0])*1920}%" data-map="${i}" data-map-pin="${i}" aria-label="${pinName(i)}">${pinText(i)}</button>`).join("");
     return;
   }
   if (!map) {
     el.replaceChildren();
     el.classList.remove("map-fallback");
-    el.removeAttribute("aria-label");
     map = L.map(el,{scrollWheelZoom:false});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-    map.fitBounds(stops.map(s => s.coord),{padding:[30,28]});
-    markers = stops.map((s,i) => L.marker(s.coord,{title:s.name,alt:s.name,icon:L.divIcon({className:"pin",html:i+1,iconSize:[30,30]})}).addTo(map));
+    map.fitBounds(stops.map(s => s.coord),{padding:[35,34]});
+    markers = stops.map((s,i) => {
+      const marker = L.marker(s.coord,{icon:L.divIcon({className:"pin",iconSize:[44,44]})}).addTo(map);
+      const pin = marker.getElement();
+      pin.dataset.mapPin = i;
+      marker.on("click",() => mapStop(i,pin));
+      pin.addEventListener("keydown",event => {
+        if (event.key === " ") {
+          event.preventDefault();
+          mapStop(i,pin);
+        }
+      });
+      return marker;
+    });
   }
   markers.forEach((marker,i) => {
-    const s = stops[i];
-    marker.bindPopup(`<b>${s.name}</b><br><a href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a>`);
+    const pin = marker.getElement();
+    pin.textContent = pinText(i);
+    pin.classList.toggle("solved",Boolean(state.won[i]));
+    pin.setAttribute("aria-label",pinName(i));
+    pin.title = pinName(i);
   });
 }
-function mapStop(i) {
-  if (map) {
-    $("#map").scrollIntoView({block:"center"});
-    map.panTo(stops[i].coord);
-    markers[i].openPopup();
-  } else {
-    open({type:"location",i});
-  }
+function mapStop(i,trigger) {
+  open({type:"puzzle",i});
+  homeFocus = trigger;
 }
 function open(next) {
   view = next;
@@ -109,8 +125,6 @@ function draw() {
       <aside class="character"><div><strong>${t("observe")}</strong><br>${detail}</div></aside>
       <div class="actions"><a class="primary" href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a>
       <a class="secondary" href="${v.official}" target="_blank" rel="noopener">${t("official")}</a></div>`;
-  } else if (view.type === "location") {
-    body.innerHTML = `<h2>${s.name}</h2><a class="primary" href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a>`;
   } else if (view.type === "puzzle") {
     const clue = fieldClues[view.i];
     const [title, prompt, first, second, hint, , ...alts] = clue[state.lang];
@@ -120,7 +134,8 @@ function draw() {
       ${cluePhotos(clue, alts)}
       <div class="clue-answers">${[first,second].map((label,i)=>`<button data-answer="${i}">${label}</button>`).join("")}</div>
       <p class="feedback" aria-live="polite">${view.message || ""}</p>
-      ${hintVisible ? `<p class="clue-note">${hint}</p>` : action("hint",state.won[view.i] ? copy.hint : t("hint"))}`;
+      ${hintVisible ? `<p class="clue-note">${hint}</p>` : action("hint",state.won[view.i] ? copy.hint : t("hint"))}
+      <p><a class="source-link" href="${directions(s)}" target="_blank" rel="noopener">${t("directions")}</a></p>`;
   } else if (view.type === "reward") {
     const clue = fieldClues[view.i];
     const next = stops.findIndex((_,i) => !state.won[i] && i > view.i);
@@ -150,18 +165,20 @@ function win() {
   if (!state.won[i]) {
     state.won[i] = state.hints[i] ? 75 : 100;
     save();
-    const opener = homeFocus?.dataset.play;
+    const trigger = homeFocus;
     renderProgress();
-    if (opener !== undefined) homeFocus = document.querySelector(`[data-play="${opener}"]`);
+    renderMap();
+    if (trigger && !trigger.isConnected) {
+      const attribute = ["play","mapPin","map"].find(name => trigger.dataset[name] !== undefined);
+      if (attribute) {
+        const dataAttribute = attribute === "mapPin" ? "map-pin" : attribute;
+        homeFocus = document.querySelector(`[data-${dataAttribute}="${trigger.dataset[attribute]}"]`);
+      }
+    }
   }
   open({type:"reward",i});
 }
 $("#language").addEventListener("change",event => { state.lang = event.target.value; save(); render(); });
-$("#start").addEventListener("click",event => {
-  event.preventDefault();
-  const i = stops.findIndex((_,id) => !state.won[id]);
-  if (i < 0) open({type:"journal"}); else openStop(i);
-});
 $("#journal").addEventListener("click",() => open({type:"journal"}));
 $("#cards").addEventListener("click",event => {
   const button = event.target.closest("[data-play]");
@@ -171,7 +188,7 @@ $("#cards").addEventListener("click",event => {
 });
 for (const selector of ["#map","#directions"]) $(selector).addEventListener("click", event => {
   const button = event.target.closest("[data-map]");
-  if (button) mapStop(Number(button.dataset.map));
+  if (button) mapStop(Number(button.dataset.map),button);
 });
 dialog.addEventListener("close",() => {
   view = null;
