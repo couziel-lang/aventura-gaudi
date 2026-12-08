@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Barcelona Quest",
+  "short_name": "BCN Quest",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#e1e9df",
+  "theme_color": "#174b3a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
