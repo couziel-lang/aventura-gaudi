@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Barcelona Quest",
   "short_name": "BCN Quest",
-  "lang": "es",
+  "lang": "es-ES",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
