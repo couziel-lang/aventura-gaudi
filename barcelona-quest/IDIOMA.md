@@ -1,23 +1,29 @@
 # Criterio lingüístico de Barcelona Quest
 
-## Español de España (es-ES)
+## Idiomas de las audioguías
 
-- Es la variante de español preferida por Carlos para la interfaz, las fichas y las audioguías.
-- Usa un registro de guía turístico profesional de Barcelona: cercano, claro, natural, con vocabulario habitual en España y tratamiento de tú.
-- Mantén los topónimos y nombres propios catalanes en su grafía oficial (por ejemplo, Sagrada Família, Passeig de Gràcia, Montjuïc). Revisa su pronunciación por separado; no alteres la grafía en pantalla para corregir la síntesis.
-- El generador existente usa Kokoro con `lang_code="e"` y la voz `ef_dora`. La documentación oficial establece que esta configuración emplea eSpeak NG `es` (España), distinto de `es-419` (Latinoamérica). Kokoro fue la primera opción, pero Carlos percibe un acento latinoamericano en su voz. No uses voces provisionales del navegador ni contrates servicios.
-- Esta configuración no garantiza por sí sola el acento percibido de cada grabación ni la pronunciación correcta de nombres propios. Escucha y valida muestras antes de sustituir audios.
-- Antes de regenerar, revisa los MP3 existentes y los workflows activos. Sustituye solo las pistas que necesiten correcciones o guiones nuevos, actualiza sus duraciones y ejecuta `python3 barcelona-quest/audit_audio.py` antes de publicar.
-- El catalán (ca) y el inglés (en) siguen siendo idiomas previstos, independientes de la versión es-ES.
+La interfaz española usa es-ES y sigue conservando los topónimos catalanes oficiales. Las narraciones deben ser naturales, con tono de guía turístico cercano, rigor histórico y sin títulos redundantes. Carlos ha aprobado la voz DaveFX tras la prueba publicada de la Sagrada Família.
 
-Fuentes técnicas:
-- [Kokoro: voces y códigos](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)
-- [eSpeak NG: idiomas y dialectos](https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md)
+| Idioma | Motor y voz | Disponibilidad |
+|---|---|---|
+| Español de España | Piper, es_ES-davefx-medium | 71 de 71 |
+| Català | Piper, ca_ES-upc_ona-medium | Sagrada Família y Casa Batlló |
+| English (UK) | Piper, en_GB-cori-medium | Sagrada Família y Casa Batlló |
 
-## Migración de voz: Piper DaveFX
+Las cuatro grabaciones traducidas incluyen transcripción dentro de la biblioteca. Los demás lugares aún no disponen de versiones CA/EN; la interfaz española no debe afirmar lo contrario. La aplicación no usa voces provisionales del dispositivo.
 
-- Voz masculina neural `es_ES-davefx-medium`, específica de España. Ejecutada localmente con Piper 1.9.2, modelo fijado a la revisión `97f2183611472245675bc257b5849a85ad0e853e` y dataset CC0 según su ficha.
-- Piloto: Sagrada Família (`stop-8-es.mp3`), mismo guion de la versión Kokoro; 23,448 segundos, MP3 decodificado sin errores. El audio anterior permanece recuperable en el historial Git. Se identifica visualmente como DaveFX.
-- Las otras 70 pistas conservan Kokoro. Evitar ejecutar el workflow antiguo de Kokoro, que podría sobrescribir el piloto. Migrar por lotes tras comprobar naturalidad y nombres propios, y actualizar las duraciones.
-- Modelo y licencia: https://huggingface.co/rhasspy/piper-voices/blob/97f2183611472245675bc257b5849a85ad0e853e/es/es_ES/davefx/medium/MODEL_CARD
-- Reproducción del piloto: generar WAV con `python -m piper -m es_ES-davefx-medium.onnx -f piloto.wav < guion.txt`; normalizar a MP3 con FFmpeg (loudnorm I=-16, TP=-1.5, LRA=11, 96 kb/s), y verificar con ffprobe y ffmpeg. No sustituir el archivo hasta superar las comprobaciones.
+## Generación y control de calidad
+
+- Piper 1.9.2, generación local, sin contratar servicios. El modelo español se fijó a la revisión `97f2183611472245675bc257b5849a85ad0e853e` de rhasspy/piper-voices.
+- Las 71 pistas españolas reutilizan los guiones del generador original, con la misma limpieza de títulos. La pista piloto de Sagrada Família se conserva exactamente.
+- Los audios de catalán e inglés son traducciones propias de los guiones originales, sintetizadas con los modelos específicos arriba indicados. Se deben revisar el acento y los nombres propios en escucha humana.
+- No ejecutar el workflow antiguo Barcelona Quest audio de Kokoro: sobrescribiría las grabaciones. Antes de regenerar, revisar trabajos activos. Generar en lotes, actualizar duraciones en `BQ_AUDIO_DURATIONS` y ejecutar `python3 barcelona-quest/audit_audio.py` antes de publicar. Mantener el audio anterior recuperable mediante Git.
+- Normalización: FFmpeg loudnorm I=-16, TP=-1.5, LRA=11, MP3 96 kb/s. Verificar decodificación con ffmpeg y duración con ffprobe. Los 75 archivos actuales han pasado la auditoría técnica. Una duración corta no demuestra calidad narrativa.
+
+## Créditos de voces y licencias
+
+- **DaveFX** (es-ES): [Modelo y ficha](https://huggingface.co/rhasspy/piper-voices/blob/97f2183611472245675bc257b5849a85ad0e853e/es/es_ES/davefx/medium/MODEL_CARD). Dataset OHF-Voice, CC0 según ficha.
+- **Ona / UPC FESTCAT** (ca-ES): [Ficha del modelo](https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_ona/medium/MODEL_CARD), [corpus UPC FESTCAT distribuido por Col·lectivaT](https://collectivat.cat/asr#upc-festcat-tts-corpora), [CC BY-SA 3.0 ES](https://creativecommons.org/licenses/by-sa/3.0/es/). Audio sintetizado a partir de guiones originales traducidos y normalizado con FFmpeg. Las dos pistas CA se distribuyen bajo esta licencia por prudencia, sin extenderla al resto del sitio.
+- **Cori Samuel** (en-GB): [Ficha del modelo](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD), [Hi-Fi TTS Dataset, NVIDIA Corporation](https://www.openslr.org/109/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Grabaciones originales de Cori Samuel para LibriVox; texto nuevo sintetizado con Piper y normalizado con FFmpeg. Las dos pistas EN se distribuyen bajo CC BY 4.0 por prudencia, sin extenderla al resto del sitio.
+
+Los enlaces de atribución no se utilizan para reproducir los audios; estos se sirven desde la propia aplicación.
