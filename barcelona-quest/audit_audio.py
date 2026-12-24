@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 CATALOG = re.search(r"const BQ_AUDIO_DURATIONS=(\{[^;]+\});",
-                    (ROOT / "index.html").read_text(encoding="utf-8"))
+                    (ROOT / "es" / "index.html").read_text(encoding="utf-8"))
 if not CATALOG:
     sys.exit("Audio duration catalog not found")
 expected = json.loads(CATALOG.group(1))
@@ -60,3 +60,4 @@ print(f"Editorial review: {len(short)} tracks under 30 seconds (not a decoding e
 for error in errors:
     print(error, file=sys.stderr)
 sys.exit(1 if errors else 0)
+

@@ -10,7 +10,7 @@ La interfaz española usa es-ES y sigue conservando los topónimos catalanes ofi
 | Català | Piper, ca_ES-upc_ona-medium | Sagrada Família y Casa Batlló |
 | English (UK) | Piper, en_GB-cori-medium | Sagrada Família y Casa Batlló |
 
-Las cuatro grabaciones traducidas incluyen transcripción dentro de la biblioteca. Los demás lugares aún no disponen de versiones CA/EN; la interfaz española no debe afirmar lo contrario. La aplicación no usa voces provisionales del dispositivo.
+Las cuatro grabaciones traducidas incluyen transcripción en las respectivas ediciones independientes. Los demás lugares aún no disponen de versiones CA/EN; la interfaz española no debe afirmar lo contrario. La aplicación no usa voces provisionales del dispositivo. Véase [EDICIONES.md](EDICIONES.md) para la arquitectura de idioma.
 
 ## Generación y control de calidad
 
@@ -27,3 +27,4 @@ Las cuatro grabaciones traducidas incluyen transcripción dentro de la bibliotec
 - **Cori Samuel** (en-GB): [Ficha del modelo](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD), [Hi-Fi TTS Dataset, NVIDIA Corporation](https://www.openslr.org/109/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Grabaciones originales de Cori Samuel para LibriVox; texto nuevo sintetizado con Piper y normalizado con FFmpeg. Las dos pistas EN se distribuyen bajo CC BY 4.0 por prudencia, sin extenderla al resto del sitio.
 
 Los enlaces de atribución no se utilizan para reproducir los audios; estos se sirven desde la propia aplicación.
+
