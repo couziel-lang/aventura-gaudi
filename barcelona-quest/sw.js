@@ -1,4 +1,4 @@
-const CACHE='bcnquest-shell-v7';
+const CACHE='bcnquest-shell-v8';
 const SHELL=['./','./es/','./ca/','./en/','./manifest.webmanifest','./icon.svg'];
 const pages=new Map(['','es/','ca/','en/'].flatMap(dir=>[[new URL('./'+dir,self.location.href).pathname,'./'+dir],[new URL('./'+dir+'index.html',self.location.href).pathname,'./'+dir]]));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));

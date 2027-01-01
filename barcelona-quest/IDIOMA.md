@@ -2,7 +2,7 @@
 
 ## Idiomas de las audioguías
 
-La interfaz española usa es-ES y sigue conservando los topónimos catalanes oficiales. Las narraciones deben ser naturales, con tono de guía turístico cercano, rigor histórico y sin títulos redundantes. Carlos ha aprobado la voz DaveFX tras la prueba publicada de la Sagrada Família.
+La interfaz española usa es-ES y sigue conservando los topónimos catalanes oficiales. Las narraciones deben ser naturales, con tono de guía turístico cercano, rigor histórico y sin títulos redundantes ni fórmulas de bienvenida a Barcelona Quest. Cada pista comienza con la historia o la observación del lugar. Carlos ha aprobado la voz DaveFX tras la prueba publicada de la Sagrada Família.
 
 | Idioma | Motor y voz | Disponibilidad |
 |---|---|---|
@@ -28,3 +28,7 @@ Las cuatro grabaciones traducidas incluyen transcripción en las respectivas edi
 
 Los enlaces de atribución no se utilizan para reproducir los audios; estos se sirven desde la propia aplicación.
 
+
+## Revisiones editoriales de las pistas
+
+- 1 de enero de 2027: se retiró la frase inicial de bienvenida en Historia de Barcelona (ES) y Casa Batlló (ES, CA y EN) recortando las grabaciones Piper originales en una pausa, sin volver a sintetizar ni recodificar el resto. Para futuras generaciones, usar los guiones corregidos en `audio-intro-overrides.json`. El antiguo `generate_audio.py` de Kokoro se mantiene únicamente como referencia histórica; no ejecutar su workflow.
